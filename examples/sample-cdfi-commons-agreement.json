@@ -1,0 +1,98 @@
+{
+  "id": "sample-cdfi-commons",
+  "version": "0.1.0",
+  "title": "Sample CDFI Data Commons agreement (fictional parties)",
+  "effective_date": "2027-06-01",
+  "expires": "2028-05-31",
+  "parties": [
+    { "id": "steward", "name": "Commons Steward (sample)", "roles": ["steward"] },
+    { "id": "lender-a", "name": "Lender A (sample)", "roles": ["contributor", "user"] },
+    { "id": "lender-b", "name": "Lender B (sample)", "roles": ["contributor", "user"] },
+    { "id": "research-lab", "name": "Good Jobs Research Lab (sample)", "roles": ["user"] },
+    { "id": "borrower-council", "name": "Borrower Advisory Council (sample)", "roles": ["community_representative"] }
+  ],
+  "community_oversight": {
+    "body": "Borrower Advisory Council",
+    "rights": ["view_audit_log", "review_new_purposes", "veto_new_purposes", "request_bias_review", "suspend_use"],
+    "objection_process": "Any borrower or council member can object to a use by email or at a monthly council meeting. The steward pauses the use within 5 business days and the council decides whether it resumes."
+  },
+  "datasets": [
+    {
+      "id": "loan-outcomes",
+      "steward": "steward",
+      "description": "Loan-level outcomes contributed by participating lenders.",
+      "fields": [
+        { "name": "loan_id", "sensitivity": "confidential" },
+        { "name": "borrower_name", "sensitivity": "restricted" },
+        { "name": "borrower_zip", "sensitivity": "internal" },
+        { "name": "business_sector", "sensitivity": "internal" },
+        { "name": "loan_amount", "sensitivity": "internal" },
+        { "name": "repayment_status", "sensitivity": "confidential" },
+        { "name": "owner_demographics", "sensitivity": "restricted" }
+      ]
+    },
+    {
+      "id": "job-quality",
+      "steward": "steward",
+      "description": "Job counts and job-quality measures reported by borrowers.",
+      "fields": [
+        { "name": "loan_id", "sensitivity": "confidential" },
+        { "name": "jobs_supported", "sensitivity": "internal" },
+        { "name": "wage_band", "sensitivity": "internal" },
+        { "name": "benefits_offered", "sensitivity": "internal" }
+      ]
+    }
+  ],
+  "permitted_purposes": [
+    {
+      "id": "impact-reporting",
+      "description": "Aggregate impact reporting to funders and regulators.",
+      "allowed_parties": ["steward", "lender-a", "lender-b"],
+      "datasets": ["loan-outcomes", "job-quality"],
+      "max_sensitivity": "confidential",
+      "aggregate_only": true
+    },
+    {
+      "id": "underwriting-research",
+      "description": "Research on how borrowers that mainstream credit models rate as risky actually perform.",
+      "allowed_parties": ["lender-a", "lender-b"],
+      "datasets": ["loan-outcomes"],
+      "max_sensitivity": "confidential",
+      "aggregate_only": false
+    },
+    {
+      "id": "good-jobs-research",
+      "description": "Open research on job quality, published as aggregate data stories.",
+      "allowed_parties": ["research-lab"],
+      "datasets": ["loan-outcomes", "job-quality"],
+      "max_sensitivity": "confidential",
+      "aggregate_only": true
+    }
+  ],
+  "prohibited_uses": [
+    "sale_or_licensing",
+    "marketing",
+    "law_enforcement_or_immigration_sharing",
+    "vendor_model_training",
+    "reidentification",
+    "automated_adverse_decision"
+  ],
+  "ai_provisions": {
+    "allowed_functions": ["matching", "risk_flagging", "summarization"],
+    "human_decision_required": ["credit_decision", "eligibility_decision", "pricing_decision", "account_closure"],
+    "registered_models": [
+      {
+        "id": "repayment-risk-flag-v1",
+        "owner": "lender-a",
+        "purpose_ids": ["underwriting-research"],
+        "last_bias_review": "2027-05-15"
+      }
+    ],
+    "bias_review_max_age_days": 180,
+    "explanation_required": true
+  },
+  "audit": {
+    "log_all_requests": true,
+    "visible_to": ["steward", "lender-a", "lender-b", "research-lab", "borrower-council"]
+  }
+}

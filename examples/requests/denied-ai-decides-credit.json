@@ -1,0 +1,17 @@
+{
+  "request_id": "req-003",
+  "requesting_party": "lender-b",
+  "purpose": "underwriting-research",
+  "datasets": ["loan-outcomes"],
+  "fields": ["loan_id", "repayment_status", "owner_demographics"],
+  "use_types": ["automated_adverse_decision"],
+  "output": "record_level",
+  "requested_on": "2027-09-01",
+  "ai": {
+    "model_id": "vendor-auto-decline",
+    "function": "classification",
+    "informs_decision": "credit_decision",
+    "human_makes_decision": false,
+    "explanation": ""
+  }
+}

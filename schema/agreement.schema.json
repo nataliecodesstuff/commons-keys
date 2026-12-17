@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Commons Keys data-sharing agreement",
+  "description": "A machine-readable data-sharing agreement with AI-use provisions. Every proposed use of shared data is checked against it before it runs.",
+  "type": "object",
+  "required": [
+    "id",
+    "version",
+    "title",
+    "effective_date",
+    "expires",
+    "parties",
+    "community_oversight",
+    "datasets",
+    "permitted_purposes",
+    "prohibited_uses",
+    "ai_provisions",
+    "audit"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "description": "Stable identifier for this agreement." },
+    "version": { "type": "string", "description": "Agreement version. Changes require a new version." },
+    "title": { "type": "string" },
+    "effective_date": { "type": "string", "format": "date" },
+    "expires": { "type": "string", "format": "date" },
+    "parties": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "roles"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "roles": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "enum": ["steward", "contributor", "user", "community_representative"] }
+          }
+        }
+      }
+    },
+    "community_oversight": {
+      "type": "object",
+      "description": "Who speaks for the people the data describes, and what they can do.",
+      "required": ["body", "rights", "objection_process"],
+      "additionalProperties": false,
+      "properties": {
+        "body": { "type": "string", "description": "Name of the borrower or community advisory body." },
+        "rights": {
+          "type": "array",
+          "items": { "enum": ["view_audit_log", "review_new_purposes", "veto_new_purposes", "request_bias_review", "suspend_use"] }
+        },
+        "objection_process": { "type": "string", "description": "How a person or the body objects to a use, in plain language." }
+      }
+    },
+    "datasets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "steward", "description", "fields"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "steward": { "type": "string", "description": "Party id responsible for this dataset." },
+          "description": { "type": "string" },
+          "fields": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["name", "sensitivity"],
+              "additionalProperties": false,
+              "properties": {
+                "name": { "type": "string" },
+                "sensitivity": { "$ref": "#/$defs/sensitivity" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "permitted_purposes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "description", "allowed_parties", "datasets", "max_sensitivity"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "description": { "type": "string" },
+          "allowed_parties": { "type": "array", "items": { "type": "string" } },
+          "datasets": { "type": "array", "items": { "type": "string" } },
+          "max_sensitivity": { "$ref": "#/$defs/sensitivity" },
+          "aggregate_only": {
+            "type": "boolean",
+            "default": false,
+            "description": "If true, only aggregated outputs (no record-level results) may leave the commons."
+          }
+        }
+      }
+    },
+    "prohibited_uses": {
+      "type": "array",
+      "description": "Uses that are never allowed, whatever the purpose.",
+      "items": {
+        "enum": [
+          "sale_or_licensing",
+          "marketing",
+          "law_enforcement_or_immigration_sharing",
+          "vendor_model_training",
+          "reidentification",
+          "automated_adverse_decision"
+        ]
+      }
+    },
+    "ai_provisions": {
+      "type": "object",
+      "required": ["allowed_functions", "human_decision_required", "registered_models", "explanation_required"],
+      "additionalProperties": false,
+      "properties": {
+        "allowed_functions": {
+          "type": "array",
+          "description": "What AI may do with shared data.",
+          "items": { "enum": ["matching", "risk_flagging", "summarization", "forecasting", "classification"] }
+        },
+        "human_decision_required": {
+          "type": "array",
+          "description": "Decisions that a person must make. AI may inform them, never make them.",
+          "items": { "enum": ["credit_decision", "eligibility_decision", "pricing_decision", "account_closure"] }
+        },
+        "registered_models": {
+          "type": "array",
+          "description": "Only models listed here may touch shared data.",
+          "items": {
+            "type": "object",
+            "required": ["id", "owner", "purpose_ids"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" },
+              "owner": { "type": "string" },
+              "purpose_ids": { "type": "array", "items": { "type": "string" } },
+              "last_bias_review": { "type": "string", "format": "date" }
+            }
+          }
+        },
+        "bias_review_max_age_days": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "A model whose last bias review is older than this may not run."
+        },
+        "explanation_required": {
+          "type": "boolean",
+          "description": "If true, every AI-assisted use must record a plain-language reason a person can read."
+        }
+      }
+    },
+    "audit": {
+      "type": "object",
+      "required": ["log_all_requests", "visible_to"],
+      "additionalProperties": false,
+      "properties": {
+        "log_all_requests": { "type": "boolean", "const": true },
+        "visible_to": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  },
+  "$defs": {
+    "sensitivity": {
+      "enum": ["public", "internal", "confidential", "restricted"],
+      "description": "Ordered from least to most sensitive."
+    }
+  }
+}

@@ -1,0 +1,15 @@
+[project]
+name = "commons-keys"
+version = "0.1.0"
+description = "Community-governed rules for shared data and AI"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "Natalie Evans Harris" }]
+
+[project.optional-dependencies]
+test = ["pytest", "jsonschema"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
