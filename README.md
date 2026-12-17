@@ -87,6 +87,8 @@ See [ROADMAP.md](ROADMAP.md). In short: co-design with lenders and borrower repr
 
 Commons Keys builds on [Sharing Data for Social Impact: A Guidebook to Establishing Responsible Governance Practices](https://beeckcenter.georgetown.edu/report/sharing-data-for-social-impact-guidebook-to-establishing-responsible-governance-practices/) (Beeck Center, 2020) and on Maryland's statewide data governance work.
 
+A second edition is underway with the Beeck Center, pairing every chapter with a working template from this repository. See the [Guidebook 2.0 outline](docs/guidebook-2.0-outline.md).
+
 ## License
 
 Code: MIT (see [LICENSE](LICENSE)). Documentation and templates: CC BY 4.0. Final licensing will be confirmed with funders and partners.
